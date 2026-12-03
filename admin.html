@@ -7,8 +7,8 @@
 <script src="config.js"></script>
 <script>
 firebase.initializeApp(window.FIREBASE_CONFIG);var db=firebase.database(),A=firebase.auth(),msg=document.getElementById('msg'),list=document.getElementById('list');
-document.getElementById('in').onclick=function(){A.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){msg.textContent='שגיאה: '+e.message})};
-var rows={};
+document.getElementById('in').onclick=function(){var p=new firebase.auth.GoogleAuthProvider();msg.textContent='מתחבר...';A.signInWithPopup(p).catch(function(e){msg.textContent='שגיאה: '+e.code+' '+e.message+' . מנסה דרך אחרת...';if(/popup|cancel|unauthorized|web-storage/.test(e.code))A.signInWithRedirect(p)})};
+A.getRedirectResult().catch(function(e){msg.textContent='שגיאה: '+e.code+' '+e.message});var rows={};
 function row(id,p){var r=rows[id];if(!r){r=rows[id]={ap:false,tk:false,el:document.createElement('div')};r.el.className='row';list.prepend(r.el);
  db.ref('approved/'+id).on('value',function(s){r.ap=s.val()===true;draw(id,p)});db.ref('talk/'+id).on('value',function(s){r.tk=s.val()===true;draw(id,p)})}
  draw(id,p)}
