@@ -32,3 +32,4 @@ input{width:100%;font:inherit;font-size:20px;padding:12px;border:3px solid var(-
 .box{display:flex;flex-direction:column;gap:6px;border-top:3px dashed var(--sun);padding-top:8px}
 .ptt{background:#ff5d8f;min-height:84px;touch-action:none;user-select:none;-webkit-user-select:none}
 .ptt.rec{background:#e63946;animation:bl 1s infinite}
+.wa{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;background:#25d366}
