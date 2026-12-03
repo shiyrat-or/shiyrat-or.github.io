@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>שיירת אור</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -25,7 +25,10 @@
   </div>
   <div id="liveBox" hidden>
     <div class="status" id="status">מחפש מיקום...</div>
+    <div class="status" id="help" hidden>כדי לשתף מיקום: בכרום לחצו על הסמל שליד כתובת האתר (🔒 או ⚙), בחרו "הרשאות" או "הגדרות אתר", שנו "מיקום" ל"אפשר", ואז לחצו "נסה שוב".</div>
+    <button class="big alt" id="retry" type="button" hidden>🔄 נסה שוב לשתף מיקום</button>
     <a class="big go wa" id="wa" href="#" target="_blank" rel="noopener">📲 הודע ליחזקאל בוואטסאפ שנרשמתי</a>
+    <button class="big alt" id="home" type="button">🏠 חזרה לעמוד הראשי</button>
     <button class="big warn" id="stuck" type="button">🆘 אני תקוע / צריך עזרה</button>
     <button class="big stop" id="stop" type="button">⏹ הפסק שיתוף</button>
   </div>
@@ -46,8 +49,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 <script>
 document.getElementById('wa').addEventListener('click',function(){
  var n=(document.getElementById('name').value||'').trim();
