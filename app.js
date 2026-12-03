@@ -32,8 +32,14 @@ function fit(){var pts=Object.keys(markers).map(function(k){return markers[k].ge
 $('fit').onclick=fit;
 // backend: Firebase Realtime DB, or demo
 var db=null,ref=null;
+var approved=false,canTalk=false,authed=false,uid=null;
 if(window.FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.database();ref=db.ref('cars');
- ref.on('value',function(s){cars=s.val()||{};render()});}
+ ref.on('value',function(s){cars=s.val()||{};render()});
+ firebase.auth().onAuthStateChanged(function(u){if(!u){firebase.auth().signInAnonymously().catch(function(){});return}
+  uid=u.uid;authed=true;myId=uid;
+  db.ref('approved/'+uid).on('value',function(s){approved=s.val()===true;stat()});
+  db.ref('talk/'+uid).on('value',function(s){canTalk=s.val()===true;$('pttBox').hidden=!canTalk;stat()})});
+ $('pttBox').hidden=true;}
 else{$('demo').hidden=false;demo();}
 function demo(){
  var base=window.MAP_CENTER||[31.77,35.21];var names=['דוד','שרה','יוסי','רחל'];
@@ -42,16 +48,18 @@ function demo(){
 }
 // sharing
 var watch=null,wl=null,me={stuck:false};
-function put(){if(!myId)return;me.t=Date.now();if(ref){ref.child(myId).set(me);ref.child(myId).onDisconnect().remove()}else{cars[myId]=Object.assign({},me);render()}}
+function stat(){if(!watch&&watch!==0&&!me.name)return;if(db&&!approved)$('status').textContent='⏳ נרשמת. ממתין לאישור של יחזקאל, המיקום יופיע אחרי האישור';else if(me.lat)$('status').textContent='✅ משתף מיקום כ"'+me.name+'"'}
+function put(){if(!myId)return;if(db&&!approved)return;me.t=Date.now();if(ref){ref.child(myId).set(me);ref.child(myId).onDisconnect().remove()}else{cars[myId]=Object.assign({},me);render()}}
 $('join').onclick=function(){
  var name=$('name').value.trim();if(!name){$('name').focus();$('name').style.borderColor='#e63946';return}
  if(!navigator.geolocation){alert('הדפדפן לא תומך במיקום');return}
  try{sessionStorage.setItem('cv',JSON.stringify({name:name}))}catch(e){}
- myId=saved.id||('c'+Math.random().toString(36).slice(2,9));try{sessionStorage.setItem('cv',JSON.stringify({name:name,id:myId}))}catch(e){}
+ if(db){if(!authed){alert('מתחבר... נסו שוב בעוד רגע');return}myId=uid}else myId=saved.id||('c'+Math.random().toString(36).slice(2,9));
  me={name:name,color:color,stuck:false};
+ if(db)db.ref('pending/'+uid).set({name:name,color:color,t:firebase.database.ServerValue.TIMESTAMP});
  $('joinBox').hidden=true;$('liveBox').hidden=false;$('status').textContent='מחפש מיקום... אשרו גישה למיקום בחלון שנפתח';
  watch=navigator.geolocation.watchPosition(function(p){me.lat=p.coords.latitude;me.lng=p.coords.longitude;put();
-   $('status').textContent='✅ משתף מיקום כ"'+name+'"';if(!window.__fitted){window.__fitted=true;map.setView([me.lat,me.lng],15)}},
+   stat();if(!db)$('status').textContent='✅ משתף מיקום כ"'+name+'"';if(!window.__fitted){window.__fitted=true;map.setView([me.lat,me.lng],15)}},
   function(e){$('status').textContent=e.code===1?'❌ אין הרשאת מיקום. אשרו בהגדרות הדפדפן':'❌ לא מצליח לאתר מיקום'},
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  if(navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}
@@ -63,7 +71,7 @@ $('stuck').onclick=function(){var b=$('stuck');
  stuckConfirm=false;me.stuck=!me.stuck;b.textContent=me.stuck?'✅ הכול בסדר, ביטול הקריאה':'🆘 אני תקוע / צריך עזרה';put()};
 $('stop').onclick=function(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;if(wl){try{wl.release()}catch(e){}}
  if(ref&&myId)ref.child(myId).remove();else if(myId){delete cars[myId];render()}
- myId=null;me={stuck:false};$('liveBox').hidden=true;$('joinBox').hidden=false;$('stuck').textContent='🆘 אני תקוע / צריך עזרה'};
+ if(db){myId=uid;}else myId=null;me={stuck:false};$('liveBox').hidden=true;$('joinBox').hidden=false;$('stuck').textContent='🆘 אני תקוע / צריך עזרה'};
 
 // ---- stage 2: shared play + push-to-talk (recorded) ----
 var offset=0,audio=new Audio(),songs=window.SONGS||[],playState=null,unlocked=false,lastClip=0;
@@ -101,7 +109,7 @@ function startRec(e){e.preventDefault();if(rec)return;
 function stopRec(e){e.preventDefault();if(rec&&rec.state==='recording')rec.stop()}
 function send(){btn.classList.remove('rec');btn.textContent='🎙 לחץ והחזק כדי לדבר לכולם';if(stream)stream.getTracks().forEach(function(t){t.stop()});
  var r=rec;rec=null;if(Date.now()-t0<400)return;var b=new Blob(chunks,{type:r.mimeType||'audio/webm'});
- var fr=new FileReader();fr.onload=function(){var clip={from:(me&&me.name)||'',data:fr.result,t:now(),id:Math.random().toString(36).slice(2)};
+ var fr=new FileReader();fr.onload=function(){var clip={cid:myId,from:(me&&me.name)||'',data:fr.result,t:now(),id:Math.random().toString(36).slice(2)};
   myClipId=clip.id;if(db)db.ref("ptt").set(clip);else playClip(clip)};fr.readAsDataURL(b)}
 function playClip(c){if(!unlocked&&!$('enableAudio').hidden){$('pttStatus').hidden=false;$('pttStatus').textContent='לחצו "אני מוכן לשמוע" כדי לשמוע הודעות';return}
  var p=$('pttStatus');p.hidden=false;p.textContent='🎙 '+(c.from||'משתתף')+' מדבר';var a=new Audio(c.data);var was=!audio.paused;if(was)audio.volume=.25;
