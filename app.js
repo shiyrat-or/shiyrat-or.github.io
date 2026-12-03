@@ -38,7 +38,7 @@ if(window.FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(window.FIREBA
  firebase.auth().onAuthStateChanged(function(u){if(!u){firebase.auth().signInAnonymously().catch(function(){});return}
   uid=u.uid;authed=true;myId=uid;
   db.ref('approved/'+uid).on('value',function(s){approved=s.val()===true;stat()});
-  db.ref('talk/'+uid).on('value',function(s){canTalk=s.val()===true;$('pttBox').hidden=!canTalk;stat()})});
+  db.ref('talk/'+uid).on('value',function(s){canTalk=s.val()===true;$('pttBox').hidden=!canTalk;if(unlocked){$('play').hidden=!canTalk;$('pause').hidden=!canTalk}stat()})});
  $('pttBox').hidden=true;}
 else{$('demo').hidden=false;demo();}
 function demo(){
@@ -96,7 +96,7 @@ function sync(){
  if(Math.abs(audio.currentTime-s.pos)>0.4)audio.currentTime=s.pos; // re-correct drift
 }
 setInterval(sync,2000);
-$('enableAudio').onclick=function(){unlocked=true;audio.play().catch(function(){});audio.pause();$('enableAudio').hidden=true;$('play').hidden=false;$('pause').hidden=false;sync()};
+$('enableAudio').onclick=function(){unlocked=true;audio.play().catch(function(){});audio.pause();$('enableAudio').hidden=true;$('play').hidden=!(canTalk||!db);$('pause').hidden=!(canTalk||!db);sync()};
 function setPlay(on){var st={on:on,idx:(playState&&playState.idx)||0,start:now()+3000};playState=st;if(db)db.ref('play').set(st);sync()}
 $('play').onclick=function(){setPlay(true)};$('pause').onclick=function(){setPlay(false)};
 if(db){db.ref('play').on('value',function(s){playState=s.val();sync()})}
