@@ -50,6 +50,15 @@ function demo(){
 var watch=null,wl=null,me={stuck:false};
 function stat(){if(!watch&&watch!==0&&!me.name)return;if(db&&!approved)$('status').textContent='⏳ נרשמת. ממתין לאישור של יחזקאל, המיקום יופיע אחרי האישור';else if(me.lat)$('status').textContent='✅ משתף מיקום כ"'+me.name+'"'}
 function put(){if(!myId)return;if(db&&!approved)return;me.t=Date.now();if(ref){ref.child(myId).set(me);ref.child(myId).onDisconnect().remove()}else{cars[myId]=Object.assign({},me);render()}}
+function startWatch(){
+ $('help').hidden=true;$('retry').hidden=true;if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+ watch=navigator.geolocation.watchPosition(function(p){me.lat=p.coords.latitude;me.lng=p.coords.longitude;put();$('help').hidden=true;$('retry').hidden=true;
+   stat();if(!db)$('status').textContent='✅ משתף מיקום כ"'+me.name+'"';if(!window.__fitted){window.__fitted=true;map.setView([me.lat,me.lng],15)}},
+  function(e){$('status').textContent=e.code===1?'❌ אין הרשאת מיקום':'❌ לא מצליח לאתר מיקום';$('help').hidden=false;$('retry').hidden=false;
+   if(e.code!==1)$('help').textContent='ודאו ש-GPS דלוק ושאתם בשטח פתוח, ואז לחצו "נסה שוב". אפשר גם לחזור לעמוד הראשי.'},
+  {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+}
+$('retry').onclick=startWatch;
 $('join').onclick=function(){
  var name=$('name').value.trim();if(!name){$('name').focus();$('name').style.borderColor='#e63946';return}
  if(!navigator.geolocation){alert('הדפדפן לא תומך במיקום');return}
@@ -58,13 +67,11 @@ $('join').onclick=function(){
  me={name:name,color:color,stuck:false};
  if(db)db.ref('pending/'+uid).set({name:name,color:color,t:firebase.database.ServerValue.TIMESTAMP});
  $('joinBox').hidden=true;$('liveBox').hidden=false;$('status').textContent='מחפש מיקום... אשרו גישה למיקום בחלון שנפתח';
- watch=navigator.geolocation.watchPosition(function(p){me.lat=p.coords.latitude;me.lng=p.coords.longitude;put();
-   stat();if(!db)$('status').textContent='✅ משתף מיקום כ"'+name+'"';if(!window.__fitted){window.__fitted=true;map.setView([me.lat,me.lng],15)}},
-  function(e){$('status').textContent=e.code===1?'❌ אין הרשאת מיקום. אשרו בהגדרות הדפדפן':'❌ לא מצליח לאתר מיקום'},
-  {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+ startWatch();
  if(navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}
 };
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&watch!==null&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})});
+$('home').onclick=function(){$('stop').onclick()};
 var stuckConfirm=false;
 $('stuck').onclick=function(){var b=$('stuck');
  if(!me.stuck&&!stuckConfirm){stuckConfirm=true;b.textContent='לחצו שוב לאישור: אני תקוע';setTimeout(function(){stuckConfirm=false;if(!me.stuck)b.textContent='🆘 אני תקוע / צריך עזרה'},4000);return}
