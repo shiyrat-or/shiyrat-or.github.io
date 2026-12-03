@@ -25,6 +25,7 @@
   </div>
   <div id="liveBox" hidden>
     <div class="status" id="status">מחפש מיקום...</div>
+    <a class="big go wa" id="wa" href="#" target="_blank" rel="noopener">📲 הודע ליחזקאל בוואטסאפ שנרשמתי</a>
     <button class="big warn" id="stuck" type="button">🆘 אני תקוע / צריך עזרה</button>
     <button class="big stop" id="stop" type="button">⏹ הפסק שיתוף</button>
   </div>
@@ -46,5 +47,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script>
+document.getElementById('wa').addEventListener('click',function(){
+ var n=(document.getElementById('name').value||'').trim();
+ this.href='https://wa.me/972528377587?text='+encodeURIComponent('שלום יחזקאל, נרשמתי לשיירת האור בשם: '+n);
+});
+</script>
 </body>
 </html>
