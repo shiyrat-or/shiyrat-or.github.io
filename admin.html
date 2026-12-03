@@ -1,0 +1,23 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ניהול שיירת אור</title>
+<style>body{font-family:system-ui,sans-serif;background:#fff7e6;margin:0;padding:14px}h1{font-size:20px}.row{background:#fff;border-radius:14px;padding:10px;margin:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 1px 4px #0002}.nm{flex:1;font-weight:700;font-size:18px}button{font-size:16px;border:0;border-radius:10px;padding:10px 14px;color:#fff;background:#2bb673}button.off{background:#999}button.x{background:#e63946}</style></head><body>
+<h1>🕎 ניהול שיירת אור</h1><button id="in">כניסה עם Google</button><div id="msg"></div><div id="list"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+firebase.initializeApp(window.FIREBASE_CONFIG);var db=firebase.database(),A=firebase.auth(),msg=document.getElementById('msg'),list=document.getElementById('list');
+document.getElementById('in').onclick=function(){A.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){msg.textContent='שגיאה: '+e.message})};
+var rows={};
+function row(id,p){var r=rows[id];if(!r){r=rows[id]={ap:false,tk:false,el:document.createElement('div')};r.el.className='row';list.prepend(r.el);
+ db.ref('approved/'+id).on('value',function(s){r.ap=s.val()===true;draw(id,p)});db.ref('talk/'+id).on('value',function(s){r.tk=s.val()===true;draw(id,p)})}
+ draw(id,p)}
+function draw(id,p){var r=rows[id];r.el.innerHTML='';var n=document.createElement('span');n.className='nm';n.textContent=p.name||'?';n.style.color=p.color||'#000';r.el.appendChild(n);
+ function b(t,c,f){var x=document.createElement('button');x.textContent=t;if(c)x.className=c;x.onclick=f;r.el.appendChild(x)}
+ b(r.ap?'✅ מאושר (לחץ לביטול)':'אשר רכב',r.ap?'':'',function(){db.ref('approved/'+id).set(r.ap?null:true);if(r.ap)db.ref('talk/'+id).set(null)});
+ if(r.ap)b(r.tk?'🎙 יכול לדבר (לחץ לביטול)':'🎙 תן הרשאת דיבור',r.tk?'':'off',function(){db.ref('talk/'+id).set(r.tk?null:true)});
+ b('הסר','x',function(){db.ref('pending/'+id).remove();db.ref('approved/'+id).remove();db.ref('talk/'+id).remove();db.ref('cars/'+id).remove();r.el.remove();delete rows[id]})}
+A.onAuthStateChanged(function(u){if(!u||u.isAnonymous){return}msg.textContent='מחובר: '+u.email;
+ db.ref('pending').on('child_added',function(s){row(s.key,s.val())});db.ref('pending').on('child_changed',function(s){row(s.key,s.val())});
+ db.ref('pending').on('value',null,function(){msg.textContent='אין הרשאה לחשבון הזה'})});
+</script></body></html>
