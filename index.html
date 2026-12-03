@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שיירת אור</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="menorah">🕎</div>
+  <div><h1>שיירת אור</h1><p id="sub">חנוכיות על הרכבים, כולנו ביחד</p></div>
+  <div class="count" id="count">0 רכבים</div>
+</header>
+<div id="map" aria-label="מפת השיירה"></div>
+<div id="demo" class="banner" hidden>מצב הדגמה: הרכבים על המפה מדומים, שום דבר לא נשמר או משותף.</div>
+<section class="panel" id="panel">
+  <div id="joinBox">
+    <label for="name">השם שיופיע על הרכב</label>
+    <input id="name" maxlength="14" placeholder="למשל: משה" autocomplete="off">
+    <div class="colors" id="colors" role="radiogroup" aria-label="צבע"></div>
+    <button class="big go" id="join" type="button">🚗 הצטרף ושתף מיקום</button>
+    <p class="note">המיקום משותף רק אחרי לחיצה, ורק בזמן שהדף פתוח. אפשר להפסיק בכל רגע.</p>
+  </div>
+  <div id="liveBox" hidden>
+    <div class="status" id="status">מחפש מיקום...</div>
+    <button class="big warn" id="stuck" type="button">🆘 אני תקוע / צריך עזרה</button>
+    <button class="big stop" id="stop" type="button">⏹ הפסק שיתוף</button>
+  </div>
+  <div class="box" id="musicBox">
+    <div class="status" id="musicStatus">🎵 מוזיקה משותפת</div>
+    <button class="big go" id="enableAudio" type="button">🔊 אני מוכן לשמוע</button>
+    <button class="big alt" id="play" type="button" hidden>▶ נגן לכולם</button>
+    <button class="big stop" id="pause" type="button" hidden>⏸ עצור לכולם</button>
+  </div>
+  <div class="box" id="pttBox">
+    <button class="big ptt" id="ptt" type="button">🎙 לחץ והחזק כדי לדבר לכולם</button>
+    <div class="status" id="pttStatus" hidden></div>
+  </div>
+  <button class="big alt" id="fit" type="button">🗺 הצג את כל השיירה</button>
+  <p class="safety">⚠️ לא נוגעים בטלפון בנסיעה. שלבו את הדף לפני היציאה, והשאירו אותו פתוח עם מסך דולק (הטלפון על מעמד וטעון).</p>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
